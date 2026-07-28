@@ -1,25 +1,32 @@
 """
 =====================================================
 Audit Dataset
-=====================================================
 
-File        : audit_dataset.py
-Deskripsi   :
+Version     : 2.2
+Project     : Prediksi Risiko Diabetes Menggunakan
+              Random Forest
+
+Deskripsi:
 Melakukan audit awal terhadap dataset mentah tanpa
 mengubah isi dataset. Audit ini bertujuan untuk
 mengetahui kondisi data sebelum dilakukan proses
 preprocessing.
 
 Output:
-- Jumlah baris dan kolom
+- Informasi dataset
 - Nama kolom
 - Tipe data
 - Missing value
+- Persentase missing value
+- Detail missing value
 - Data duplikat
+- Detail data duplikat
+- Ringkasan kualitas data
 - Statistik dasar
 =====================================================
 """
 
+import sys
 import pandas as pd
 
 
@@ -33,7 +40,7 @@ try:
     df = pd.read_excel(FILE_PATH)
 except FileNotFoundError:
     print(f"File tidak ditemukan:\n{FILE_PATH}")
-    exit()
+    sys.exit()
 
 
 # =====================================================
@@ -80,7 +87,9 @@ print("\n" + "=" * 60)
 print("MISSING VALUE")
 print("=" * 60)
 
-print(df.isnull().sum())
+missing = df.isnull().sum()
+print(missing)
+
 
 # =====================================================
 # PERSENTASE MISSING VALUE
@@ -92,14 +101,38 @@ print("=" * 60)
 
 total_data = len(df)
 
-missing = df.isnull().sum()
-
 for column in df.columns:
-    persen = (missing[column] / total_data) * 100
-    print(f"{column:<20}: {missing[column]:>3} ({persen:.2f}%)")
+    percentage = (missing[column] / total_data) * 100
+    print(f"{column:<20}: {missing[column]:>3} ({percentage:.2f}%)")
+
 
 # =====================================================
-# DUPLICATE DATA
+# DETAIL MISSING VALUE
+# =====================================================
+
+print("\n" + "=" * 60)
+print("DETAIL MISSING VALUE")
+print("=" * 60)
+
+missing_rows = df[df.isnull().any(axis=1)]
+
+if missing_rows.empty:
+    print("Tidak ditemukan missing value.")
+else:
+    for index, row in missing_rows.iterrows():
+
+        missing_columns = row[row.isnull()].index.tolist()
+
+        excel_row = index + 2
+
+        print(f"\nBaris Excel {excel_row}")
+
+        for column in missing_columns:
+            print(f" - {column}")
+
+
+# =====================================================
+# DATA DUPLIKAT
 # =====================================================
 
 duplicate_count = df.duplicated().sum()
@@ -110,11 +143,32 @@ print("=" * 60)
 
 print(f"Jumlah Data Duplikat : {duplicate_count}")
 
+
+# =====================================================
+# DETAIL DATA DUPLIKAT
+# =====================================================
+
+print("\n" + "=" * 60)
+print("DETAIL DATA DUPLIKAT")
+print("=" * 60)
+
+duplicate_rows = df[df.duplicated()]
+
+if duplicate_rows.empty:
+    print("Tidak ditemukan data duplikat.")
+else:
+    for index in duplicate_rows.index:
+
+        excel_row = index + 2
+
+        print(f"Baris Excel {excel_row}")
+
+
 # =====================================================
 # RINGKASAN KUALITAS DATA
 # =====================================================
 
-total_missing = df.isnull().sum().sum()
+total_missing = missing.sum()
 
 missing_percentage = (
     total_missing /
@@ -144,6 +198,7 @@ status = (
 )
 
 print(f"Status Dataset          : {status}")
+
 
 # =====================================================
 # STATISTIK DATA
