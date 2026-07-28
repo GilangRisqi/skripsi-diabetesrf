@@ -82,6 +82,21 @@ print("=" * 60)
 
 print(df.isnull().sum())
 
+# =====================================================
+# PERSENTASE MISSING VALUE
+# =====================================================
+
+print("\n" + "=" * 60)
+print("PERSENTASE MISSING VALUE")
+print("=" * 60)
+
+total_data = len(df)
+
+missing = df.isnull().sum()
+
+for column in df.columns:
+    persen = (missing[column] / total_data) * 100
+    print(f"{column:<20}: {missing[column]:>3} ({persen:.2f}%)")
 
 # =====================================================
 # DUPLICATE DATA
@@ -95,6 +110,40 @@ print("=" * 60)
 
 print(f"Jumlah Data Duplikat : {duplicate_count}")
 
+# =====================================================
+# RINGKASAN KUALITAS DATA
+# =====================================================
+
+total_missing = df.isnull().sum().sum()
+
+missing_percentage = (
+    total_missing /
+    (df.shape[0] * df.shape[1])
+) * 100
+
+duplicate_percentage = (
+    duplicate_count /
+    total_data
+) * 100
+
+print("\n" + "=" * 60)
+print("RINGKASAN KUALITAS DATA")
+print("=" * 60)
+
+print(f"Total Data              : {total_data}")
+print(f"Total Kolom             : {df.shape[1]}")
+print(f"Total Missing Value     : {total_missing}")
+print(f"Persentase Missing      : {missing_percentage:.2f}%")
+print(f"Total Data Duplikat     : {duplicate_count}")
+print(f"Persentase Duplikat     : {duplicate_percentage:.2f}%")
+
+status = (
+    "Dataset Bersih"
+    if total_missing == 0 and duplicate_count == 0
+    else "Perlu Preprocessing"
+)
+
+print(f"Status Dataset          : {status}")
 
 # =====================================================
 # STATISTIK DATA
